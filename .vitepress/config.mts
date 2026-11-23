@@ -506,7 +506,6 @@ export default defineConfig({
               { text: '(Payment Gateway) Example', link: '/payment-methods-integration/paddle-example' },
               { text: 'Custom Shipping Carrier', link: '/guides/shipping-carrier/' },
               { text: 'Subscription Customization', link: '/guides/subscriptions' },
-              { text: 'Customer Email Trust', link: '/guides/customer-email-trust' },
             ]
           },
           { text: 'Engineering', link: '/engineering/' },

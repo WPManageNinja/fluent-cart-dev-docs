@@ -86,7 +86,8 @@ These are **not** in the core or Pro codebase. `AddonGatewaysHandler` holds an e
 each so the admin can offer installation, and the add-on plugin registers the gateway
 itself once active:
 
-`paystack`, `razorpay`, `mercado_pago`, `flutterwave`, `square`, `airwallex`, `sslcommerz`
+`paystack`, `razorpay`, `mercado_pago`, `flutterwave`, `square`, `airwallex`, `sslcommerz`,
+`stripe_managed_payments` ([Stripe Managed Payments](./stripe-managed-payments))
 
 ::: warning Feature flags are declarative
 `has()` tests membership of `$supportedFeatures`. Core acts on these flags: `payment`,

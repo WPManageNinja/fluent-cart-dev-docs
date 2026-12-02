@@ -34,9 +34,52 @@ All add-on references on this page are to `origin/develop` at `109f41d`, relativ
 
 - **FluentCart 2.3.4 or newer.** The add-on checks `version_compare(FLUENTCART_VERSION, '2.3.4', '<')` at `stripe-managed-payments-for-fluent-cart.php:51` (*working tree*; `109f41d` checked `method_exists(AbstractPaymentGateway::class, 'collectsTaxForCart')` instead) and shows "requires FluentCart version 2.3.4 or higher". The core `stripe-mor` checkout defines `FLUENTCART_VERSION` `2.3.4` (uncommitted bump). The version check does not test for `collectsTaxForCart()` (`app/Modules/PaymentMethods/Core/AbstractPaymentGateway.php:287`), so a 2.3.4 core without the `stripe-mor` changes passes it.
 - **FluentCart Pro is optional.** Without Pro the gateway sells one-time products and plain subscriptions. See [With and without Pro](#with-and-without-pro).
-- **Stripe account with Managed Payments active.** Stripe: "Managed Payments supports the sale of digital products." ([Eligibility](https://docs.stripe.com/payments/managed-payments/eligibility))
+- **Stripe account with Managed Payments active.** See [Stripe account setup](#stripe-account-setup).
 - **A Stripe tax code chosen in the settings.** With no eligible code, `isCurrencySupported()` returns false (`StripeMor.php:381-384`), so the method is not offered at all.
 - **Gateway subscription billing.** Store-managed renewal billing hides the method for every cart, one-time carts included (`StripeMor.php:202`).
+
+## Stripe account setup
+
+The add-on works only after Stripe has activated Managed Payments on the account. Nothing in FluentCart can replace this step.
+
+### Eligibility
+
+- **Review.** Stripe: "Stripe determines access to Managed Payments based on an eligibility review that considers factors such as business type and geography." ([Eligibility](https://docs.stripe.com/payments/managed-payments/eligibility))
+- **Business location.** Stripe: "Your business must be based in one of the supported business locations." The page lists CA, US, most EU/EEA countries, CH, GB, NO, LI, AU, HK, JP and SG.
+- **Direct accounts only.** Stripe: "Managed Payments supports direct integrations only." Connect platforms and connected accounts are excluded.
+- **Products.** Stripe: "Managed Payments supports the sale of digital products." Physical goods, professional services and live in-person events are excluded, and so is a service with human involvement.
+- **Risk.** Stripe: "Stripe requires a low historical dispute rate and no prior risk issues."
+- **Existing subscriptions.** Stripe: "Existing subscriptions aren't eligible." ([Update Checkout](https://docs.stripe.com/payments/managed-payments/update-checkout))
+
+### Activation
+
+1. Open **Settings → Managed Payments** (`dashboard.stripe.com/settings/managed-payments`) and activate it. Stripe: "Activate Managed Payments in your Dashboard." ([Set up](https://docs.stripe.com/payments/managed-payments/set-up))
+2. Set the support email. Stripe: "Stripe uses this email address for all customer support escalations." ([How it works](https://docs.stripe.com/payments/managed-payments/how-it-works))
+3. Create one eligible product in Stripe with a tax code labelled "Eligible for Managed Payments". Stripe: "You must select a tax code that's eligible for Managed Payments." (Set up)
+4. Wait until Stripe shows Managed Payments as ready. Only then enable the gateway in FluentCart.
+
+Stripe's docs do not describe the ready, pending or rejected states, or how long the review takes. The one-product step comes from the merchant's own account setup, not from Stripe's docs.
+
+### One product is enough
+
+The merchant does not add the catalogue to Stripe. FluentCart creates each product in Stripe at its first checkout. `MorProcessor::storedProductId()` (`includes/MOR/MorProcessor.php:702`):
+
+- builds the id `fct_{site prefix}_mor_product_{post_id}` (:709);
+- reads it from Stripe (:717);
+- on a 404, creates it with the store-wide tax code and `metadata.fct_product_id` (:728-736);
+- on a later checkout, sets the tax code only when the product has none, or overwrites it when the tax source is FluentCart with the tax module on (:752), and syncs the name (:755-756).
+
+A product the merchant created by hand in Stripe is not reused: the add-on looks up only its own `fct_..._mor_product_{post_id}` id. Stripe allows this: "If you create your products inline when creating your Checkout Session, include `tax_code` in the `product_data` object." (Update Checkout)
+
+Stripe's tax code rule applies to every product sold this way: "You must assign an eligible tax code from the supported digital goods categories below for each product sold with Managed Payments." (Eligibility)
+
+### When activation is missing
+
+The add-on never checks activation. The connection test (`StripeMor::testConnection()`, `StripeMor.php:594`) calls only `GET /v1/balance`, which passes on any valid key, and `managed_payments[enabled] = true` goes out on every Checkout Session (`MorProcessor.php:134`). So an account that is not ready fails when the customer clicks Pay, not in the settings. Stripe's docs do not give the error text; it is not traced.
+
+### Test mode
+
+Stripe's docs do not say whether test mode or a sandbox needs its own activation. Its test flow uses test-mode Dashboard links and the `4242 4242 4242 4242` card (Set up).
 
 ## Which carts it takes
 
@@ -302,7 +345,8 @@ The add-on needs these core changes from the `stripe-mor` branch:
 
 These depend on Stripe behaviour the docs do not state and no sandbox run has confirmed:
 
-- Account activation and the eligibility review in a sandbox.
+- Account activation and the eligibility review in a sandbox: the ready, pending and rejected states, and whether test mode needs its own activation.
+- The checkout error on an account where Managed Payments is not active.
 - Setup-mode sessions and free trials with Managed Payments.
 - Card update end to end: a sandbox screenshot (2026-12-02) shows the portal opening with a card edit control on MoR subscriptions; saving a new card and the sync back to FluentCart have not been run.
 - Whether cancel and plan change in the billing portal behave the same on MoR subscriptions.

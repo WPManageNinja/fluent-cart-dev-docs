@@ -715,7 +715,14 @@ export default defineConfig({
         {
           text: 'Modules',
           items: [
-            { text: 'Payment Methods', link: '/modules/payment-methods' },
+            {
+              text: 'Payment Methods',
+              link: '/modules/payment-methods',
+              collapsed: false,
+              items: [
+                { text: 'Stripe Managed Payments', link: '/modules/stripe-managed-payments' }
+              ]
+            },
             { text: 'Refunds', link: '/modules/refunds' },
             { text: 'Subscriptions', link: '/modules/subscriptions' },
             { text: 'Editing Vendor IDs', link: '/modules/subscription-vendor-ids' },

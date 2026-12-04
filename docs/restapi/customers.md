@@ -107,9 +107,9 @@ Create a new customer record. Automatically links to an existing WordPress user 
 | Parameter | Type | Location | Required | Description |
 |-----------|------|----------|----------|-------------|
 | `email` | string | body | Yes | Customer email address. Must be unique and valid. Max 255 characters. |
-| `first_name` | string | body | Conditional | Customer first name. Required when store is not configured for full name mode. Max 255 characters. |
+| `first_name` | string | body | Conditional | Customer first name. Required when the First Name or Last Name checkout field is turned on (Settings > Checkout Fields). Max 255 characters. |
 | `last_name` | string | body | No | Customer last name. Max 255 characters. |
-| `full_name` | string | body | Conditional | Customer full name. Required when store is configured for full name mode. Max 255 characters. Automatically split into `first_name` and `last_name`. |
+| `full_name` | string | body | Conditional | Customer full name. Required unless the First Name or Last Name checkout field is turned on (Settings > Checkout Fields). Max 255 characters. Automatically split into `first_name` and `last_name`. |
 | `city` | string | body | No | Customer city |
 | `state` | string | body | No | Customer state/province code |
 | `postcode` | string | body | No | Customer postal/zip code |
@@ -271,9 +271,9 @@ Update an existing customer. If the customer is linked to a WordPress user, the 
 |-----------|------|----------|----------|-------------|
 | `customerId` | integer | path | Yes | The customer ID |
 | `email` | string | body | Yes | Customer email address. Must be unique (excluding current customer). Max 255 characters. |
-| `first_name` | string | body | Conditional | Customer first name. Required when store is not configured for full name mode. Max 255 characters. |
+| `first_name` | string | body | Conditional | Customer first name. Required when the First Name or Last Name checkout field is turned on (Settings > Checkout Fields). Max 255 characters. |
 | `last_name` | string | body | No | Customer last name. Max 255 characters. |
-| `full_name` | string | body | Conditional | Customer full name. Required when store is configured for full name mode. Max 255 characters. |
+| `full_name` | string | body | Conditional | Customer full name. Required unless the First Name or Last Name checkout field is turned on (Settings > Checkout Fields). Max 255 characters. |
 | `city` | string | body | No | Customer city |
 | `state` | string | body | No | Customer state/province code |
 | `postcode` | string | body | No | Customer postal/zip code |

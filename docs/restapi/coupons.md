@@ -277,9 +277,9 @@ Create a new discount coupon.
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `min_purchase_amount` | number | Minimum purchase amount in store currency (e.g., `10.00`). Automatically converted to cents. |
-| `max_discount_amount` | number | Maximum discount cap in store currency. Automatically converted to cents. Useful for percentage coupons. |
-| `max_purchase_amount` | number | Maximum purchase amount allowed. |
+| `min_purchase_amount` | number | Minimum purchase amount. Send it in store currency (e.g. 20.00). It is stored and returned in cents (2000). |
+| `max_discount_amount` | number | Maximum discount cap. Send it in store currency (e.g. 50.00). It is stored and returned in cents (5000). Useful for percentage coupons. |
+| `max_purchase_amount` | number | Maximum purchase amount. Sent, stored and returned in store currency (e.g. 50.00); it is not converted to cents. 0 means no limit. |
 | `apply_to_whole_cart` | string | Apply discount to the entire cart. `yes` or `no`. |
 | `apply_to_quantity` | string | Apply discount per quantity. `yes` or `no`. |
 | `max_uses` | integer | Maximum total uses across all customers. Must be greater than or equal to `max_per_customer`. |
@@ -398,6 +398,8 @@ Update an existing coupon. Accepts the same fields as Create Coupon.
 | `id` | integer | path | Yes | The coupon ID |
 
 The request body accepts the same fields as [Create Coupon](#create-coupon). All validation rules apply identically. The `code` uniqueness check excludes the current coupon (allowing you to keep the same code).
+
+The `conditions` object is replaced as a whole: a field left out is reset to its default, so send every condition you want to keep. A coupon you read returns `min_purchase_amount` and `max_discount_amount` in cents; convert them to store currency before you send them back.
 
 Empty string values for `max_uses`, `max_per_customer`, `max_discount_amount`, and `min_purchase_amount` are automatically converted to `null`.
 

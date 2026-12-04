@@ -639,6 +639,7 @@ Process a full or partial refund for an order. Supports both gateway refunds and
 | `refund_info.transaction_id` | integer | body | Yes | ID of the transaction to refund |
 | `refund_info.amount` | numeric | body | Yes | Refund amount in **decimal** format (e.g., `10.00` not cents). Will be converted to cents internally |
 | `refund_info.cancelSubscription` | string | body | No | Set to `"true"` to cancel associated subscription |
+| `refund_info.force_local` | boolean | body | No | Set to `true` to record the refund in FluentCart only, without calling the payment gateway. Use it to resend a refund that failed with `can_force_local: true`. |
 
 ### Response
 
@@ -740,9 +741,9 @@ Create a new customer and immediately assign them to the order. Combines custome
 | Parameter | Type | Location | Required | Description |
 |-----------|------|----------|----------|-------------|
 | `order_id` | integer | path | Yes | Order ID |
-| `first_name` | string | body | Conditional | Customer first name (max 255 chars). Required if full name mode is disabled |
+| `first_name` | string | body | Conditional | Customer first name (max 255 chars). Required when the First Name or Last Name checkout field is turned on (Settings > Checkout Fields) |
 | `last_name` | string | body | No | Customer last name (max 255 chars) |
-| `full_name` | string | body | Conditional | Customer full name (max 255 chars). Required if full name mode is enabled |
+| `full_name` | string | body | Conditional | Customer full name (max 255 chars). Required unless the First Name or Last Name checkout field is turned on (Settings > Checkout Fields) |
 | `email` | string | body | Yes | Customer email address (max 255 chars, must be unique) |
 | `city` | string | body | No | Customer city |
 | `user_id` | integer | body | No | WordPress user ID to link |

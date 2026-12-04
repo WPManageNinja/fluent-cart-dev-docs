@@ -124,7 +124,7 @@
                       {
                         "id": 3,
                         "code": "WELCOME20",
-                        "type": "percent",
+                        "type": "percentage",
                         "amount": 2000,
                         "title": "Welcome Discount"
                       }
@@ -157,7 +157,7 @@
                     {
                       "id": 3,
                       "code": "WELCOME20",
-                      "type": "percent",
+                      "type": "percentage",
                       "amount": 2000,
                       "title": "Welcome Discount"
                     }

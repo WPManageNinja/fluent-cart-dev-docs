@@ -305,7 +305,7 @@ curl -X PUT "https://yoursite.com/wp-json/fluent-cart/v1/orders/1/subscriptions/
 
 **PUT** `/orders/{order}/subscriptions/{subscription}/pause`
 
-Pause a subscription.
+Pause a subscription. A store-billed subscription (`manual` or `system` collection) can be paused when it is `active` or `trialing` and its next billing date is in the future. A gateway-billed subscription can be paused only when its payment gateway declares the `pause_subscription` feature.
 
 #### Parameters
 
@@ -318,7 +318,6 @@ Pause a subscription.
 
 ```json
 {
-  "pause_until": "2024-03-01T00:00:00Z",
   "reason": "Customer requested pause"
 }
 ```
@@ -331,9 +330,7 @@ Pause a subscription.
   "data": {
     "subscription": {
       "id": 1,
-      "status": "paused",
-      "paused_at": "2024-01-15T14:30:00Z",
-      "pause_until": "2024-03-01T00:00:00Z"
+      "status": "paused"
     }
   }
 }
@@ -346,7 +343,6 @@ curl -X PUT "https://yoursite.com/wp-json/fluent-cart/v1/orders/1/subscriptions/
   -H "Authorization: Basic dXNlcm5hbWU6YXBwbGljYXRpb25fcGFzc3dvcmQ=" \
   -H "Content-Type: application/json" \
   -d '{
-    "pause_until": "2024-03-01T00:00:00Z",
     "reason": "Customer requested pause"
   }'
 ```

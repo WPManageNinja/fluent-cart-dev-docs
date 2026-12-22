@@ -27,7 +27,7 @@
       "put": {
         "operationId": "resumeSubscription",
         "summary": "PUT Resume Subscription",
-        "description": "Resume a paused subscription. Note: This endpoint is registered but currently returns a 'Not available yet' error. It is reserved for future implementation.\n\n**Required permission:** `subscriptions/manage`",
+        "description": "Resume a paused subscription. A store-billed subscription changes to `active` when its next billing date is in the future, or to `past_due` when that date has passed.\n\nA store-billed subscription (`collection_method` is `manual` or `system`) can be resumed when its status is `paused`. A gateway-billed subscription (`collection_method` is `automatic`) can be resumed only when its payment gateway declares the `resume_subscription` feature.\n\n**Required permission:** `subscriptions/manage`",
         "tags": [
           "Subscriptions"
         ],
@@ -56,9 +56,25 @@
             "description": "The subscription ID"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "description": "Reason saved in the subscription log. Defaults to \"Resumed by admin\". Sanitized with `sanitize_text_field`."
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "Not yet available",
+            "description": "Subscription resumed.",
             "content": {
               "application/json": {
                 "schema": {
@@ -66,21 +82,17 @@
                   "properties": {
                     "message": {
                       "type": "string"
+                    },
+                    "subscription": {
+                      "type": "object"
                     }
-                  },
-                  "example": {
-                    "message": "Not available yet"
                   }
                 },
                 "example": {
-                  "message": "Not available yet"
-                },
-                "examples": {
-                  "default": {
-                    "summary": "Successful response",
-                    "value": {
-                      "message": "Not available yet"
-                    }
+                  "message": "Subscription has been resumed successfully!",
+                  "subscription": {
+                    "id": 1,
+                    "status": "active"
                   }
                 }
               }
@@ -115,16 +127,11 @@
             }
           },
           "422": {
-            "description": "Validation failed, or the referenced record does not exist.",
+            "description": "The subscription cannot be resumed.",
             "content": {
               "application/json": {
                 "example": {
-                  "message": "The given data was invalid.",
-                  "errors": {
-                    "field_name": [
-                      "This field is required."
-                    ]
-                  }
+                  "message": "This subscription cannot be resumed."
                 }
               }
             }

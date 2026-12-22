@@ -1,6 +1,6 @@
 ---
 title: Pause Subscription
-description: "Pause an active subscription. Not yet available."
+description: "Pause a subscription. Store-billed subscriptions pause locally; gateway-billed ones need gateway support."
 outline: false
 aside: false
 ---

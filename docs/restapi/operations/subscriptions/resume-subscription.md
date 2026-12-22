@@ -1,6 +1,6 @@
 ---
 title: Resume Subscription
-description: "Resume a paused subscription. Not yet available."
+description: "Resume a paused subscription."
 outline: false
 aside: false
 ---

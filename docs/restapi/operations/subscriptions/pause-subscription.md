@@ -1,6 +1,6 @@
 ---
 title: Pause Subscription
-description: "Pause an active subscription. Not yet available."
+description: "Pause a store-billed subscription."
 outline: false
 aside: false
 ---

@@ -546,12 +546,12 @@ Reactivate a previously canceled or paused subscription.
 
 <badge type="warning">PUT</badge> `/fluent-cart/v2/orders/{order}/subscriptions/{subscription}/pause`
 
-Pause an active subscription.
+Pause a store-billed subscription. The subscription changes to `paused` and its open renewal order is voided.
 
 - **Permission:** `subscriptions/manage`
 - **Policy:** `OrderPolicy`
 
-> **Not Yet Available.** This endpoint is registered but currently returns a "Not available yet" error. It is reserved for future implementation.
+Only a store-billed subscription (`collection_method` is `manual` or `system`) can be paused, and only when its status is `active` or `trialing` and its next billing date is in the future. A gateway-billed subscription (`collection_method` is `automatic`) cannot be paused.
 
 #### Parameters
 
@@ -559,13 +559,37 @@ Pause an active subscription.
 |-----------|------|----------|----------|-------------|
 | `order` | integer | path | Yes | The parent order ID |
 | `subscription` | integer | path | Yes | The subscription ID |
+| `reason` | string | body | No | Reason saved in the subscription log. Defaults to "Paused by admin". Sanitized with `sanitize_text_field` |
 
 #### Response
 
 ```json
 {
-  "message": "Not available yet"
+  "message": "Subscription has been paused successfully!",
+  "subscription": {
+    "id": 1,
+    "status": "paused",
+    ...
+  }
 }
+```
+
+#### Error Responses
+
+The subscription cannot be paused (`422`). A gateway-billed subscription always returns this error:
+```json
+{
+  "message": "This subscription cannot be paused."
+}
+```
+
+#### Example
+
+```bash
+curl -X PUT "https://example.com/wp-json/fluent-cart/v2/orders/10/subscriptions/1/pause" \
+  -u "username:app_password" \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Customer requested a break"}'
 ```
 
 ---
@@ -574,12 +598,12 @@ Pause an active subscription.
 
 <badge type="warning">PUT</badge> `/fluent-cart/v2/orders/{order}/subscriptions/{subscription}/resume`
 
-Resume a paused subscription.
+Resume a paused subscription. A store-billed subscription changes to `active` when its next billing date is in the future, or to `past_due` when that date has passed.
 
 - **Permission:** `subscriptions/manage`
 - **Policy:** `OrderPolicy`
 
-> **Not Yet Available.** This endpoint is registered but currently returns a "Not available yet" error. It is reserved for future implementation.
+A store-billed subscription (`collection_method` is `manual` or `system`) can be resumed when its status is `paused`. A gateway-billed subscription (`collection_method` is `automatic`) can be resumed only when its payment gateway declares the `resume_subscription` feature.
 
 #### Parameters
 
@@ -587,13 +611,35 @@ Resume a paused subscription.
 |-----------|------|----------|----------|-------------|
 | `order` | integer | path | Yes | The parent order ID |
 | `subscription` | integer | path | Yes | The subscription ID |
+| `reason` | string | body | No | Reason saved in the subscription log. Defaults to "Resumed by admin". Sanitized with `sanitize_text_field` |
 
 #### Response
 
 ```json
 {
-  "message": "Not available yet"
+  "message": "Subscription has been resumed successfully!",
+  "subscription": {
+    "id": 1,
+    "status": "active",
+    ...
+  }
 }
+```
+
+#### Error Responses
+
+The subscription cannot be resumed (`422`):
+```json
+{
+  "message": "This subscription cannot be resumed."
+}
+```
+
+#### Example
+
+```bash
+curl -X PUT "https://example.com/wp-json/fluent-cart/v2/orders/10/subscriptions/1/resume" \
+  -u "username:app_password"
 ```
 
 ---

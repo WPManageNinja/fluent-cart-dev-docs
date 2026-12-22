@@ -305,7 +305,7 @@ curl -X PUT "https://yoursite.com/wp-json/fluent-cart/v1/orders/1/subscriptions/
 
 **PUT** `/orders/{order}/subscriptions/{subscription}/pause`
 
-Pause a subscription. A store-billed subscription (`manual` or `system` collection) can be paused when it is `active` or `trialing` and its next billing date is in the future. A gateway-billed subscription can be paused only when its payment gateway declares the `pause_subscription` feature.
+Pause a store-billed subscription (`manual` or `system` collection) that is `active` or `trialing` and whose next billing date is in the future. A gateway-billed subscription cannot be paused.
 
 #### Parameters
 

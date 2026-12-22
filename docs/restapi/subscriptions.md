@@ -546,12 +546,12 @@ Reactivate a previously canceled or paused subscription.
 
 <badge type="warning">PUT</badge> `/fluent-cart/v2/orders/{order}/subscriptions/{subscription}/pause`
 
-Pause a subscription. A store-billed subscription changes to `paused` and its open renewal order is voided.
+Pause a store-billed subscription. The subscription changes to `paused` and its open renewal order is voided.
 
 - **Permission:** `subscriptions/manage`
 - **Policy:** `OrderPolicy`
 
-A store-billed subscription (`collection_method` is `manual` or `system`) can be paused when its status is `active` or `trialing` and its next billing date is in the future. A gateway-billed subscription (`collection_method` is `automatic`) can be paused only when its payment gateway declares the `pause_subscription` feature.
+Only a store-billed subscription (`collection_method` is `manual` or `system`) can be paused, and only when its status is `active` or `trialing` and its next billing date is in the future. A gateway-billed subscription (`collection_method` is `automatic`) cannot be paused.
 
 #### Parameters
 
@@ -576,7 +576,7 @@ A store-billed subscription (`collection_method` is `manual` or `system`) can be
 
 #### Error Responses
 
-The subscription cannot be paused (`422`):
+The subscription cannot be paused (`422`). A gateway-billed subscription always returns this error:
 ```json
 {
   "message": "This subscription cannot be paused."
